@@ -600,6 +600,27 @@ def toggle_nfc(args):
     args.context = None
     shell(args)
 
+def get_package_versions():
+    """Every package's versionName, from one dumpsys (Waydroid's AppInfo has none)"""
+    command = ["lxc-attach", "-P", tools.config.defaults["lxc"], "-n", "andromeda", "--clear-env"] + \
+              android_env_attach_options() + ["--", "dumpsys", "package", "packages"]
+
+    result = subprocess.run(command, capture_output=True, text=True, errors="replace")
+    versions = {}
+    if result.returncode != 0:
+        logging.info("Failed to read package versions")
+        return versions
+
+    package = None
+    for line in result.stdout.splitlines():
+        line = line.strip()
+        if line.startswith("Package [") and "]" in line:
+            package = line[len("Package ["):line.index("]")]
+        elif package is not None and line.startswith("versionName="):
+            versions.setdefault(package, line[len("versionName="):])
+            package = None
+    return versions
+
 def get_nfc_status():
     command = ["lxc-attach", "-P", tools.config.defaults["lxc"], "-n", "andromeda", "--clear-env"] + \
               android_env_attach_options() + ["--", "dumpsys", "nfc"]

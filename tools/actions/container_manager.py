@@ -249,6 +249,12 @@ class DBusContainerManager(dbus.service.Object):
     def Setprop(self, propname, propvalue):
         setprop(self.args, propname, propvalue)
 
+    @dbus.service.method("io.furios.Andromeda.ContainerManager", in_signature='', out_signature='a{ss}')
+    def GetPackageVersions(self):
+        if helpers.lxc.status(self.args) != "RUNNING":
+            return {}
+        return helpers.lxc.get_package_versions()
+
     @dbus.service.method("io.furios.Andromeda.ContainerManager", in_signature='s', out_signature='s')
     def Getprop(self, propname):
         return getprop(self.args, propname)

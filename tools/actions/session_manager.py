@@ -132,14 +132,22 @@ class DBusSessionManager(dbus.service.Object):
     def GetAppsInfo(self):
         platformService = IPlatform.get_service(self.args)
         if platformService:
-            apps_list = platformService.getAppsInfo()
+            apps_list = platformService.getAppsInfo() or []
             apps = []
+
+            # Waydroid's images give no versionName: ask the container, once
+            versions = {}
+            if any(not app.get('versionName') for app in apps_list):
+                try:
+                    versions = tools.helpers.ipc.DBusContainerService().GetPackageVersions()
+                except dbus.DBusException as e:
+                    logging.warning(f"Failed to get package versions: {e}")
 
             for app in apps_list:
                 app = {
                     'name': dbus.String(app['name']),
                     'packageName': dbus.String(app['packageName']),
-                    'versionName': dbus.String(app['versionName']),
+                    'versionName': dbus.String(app.get('versionName') or versions.get(app['packageName'], '')),
                     'action': dbus.String(app['action']),
                     'launchIntent': dbus.String(app['launchIntent']),
                     'componentPackageName': dbus.String(app['componentPackageName']),
