@@ -6,7 +6,6 @@ After=sm.puri.Phosh.service
 # demand: Settings' Android panel, the Android quick setting, an Android app's launcher.
 [Service]
 Type=simple
-ExecStartPre=-/usr/bin/andromeda session stop
 ExecStartPre=-/usr/bin/gdbus wait -e org.gnome.SessionManager
 ExecStart=-/usr/bin/andromeda session start
 TimeoutStopSec=30

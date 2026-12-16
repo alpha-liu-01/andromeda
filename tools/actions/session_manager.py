@@ -237,6 +237,7 @@ def start(args, unlocked_cb=None, background=True):
     GLib.unix_signal_add(GLib.PRIORITY_HIGH, signal.SIGINT, sigint_handler, None)
     GLib.unix_signal_add(GLib.PRIORITY_HIGH, signal.SIGTERM, sigint_handler, None)
     GLib.unix_signal_add(GLib.PRIORITY_HIGH, signal.SIGUSR1, sigusr_handler, None)
+    wait_for_container_manager()
     try:
         tools.helpers.ipc.DBusContainerService().Start(session)
     except dbus.DBusException as e:
@@ -253,6 +254,24 @@ def start(args, unlocked_cb=None, background=True):
     services.notification_client.start(args)
     services.screen_manager.start(args)
     service(args, mainloop)
+
+# The container manager answers nothing while it stops a container, which takes seconds
+# with the screen on and minutes with it off (mobile-power-saver slows RCU grace periods,
+# and the container's teardown waits for many). Start would time out in that state and
+# its queued call start a container after this session gave up: wait for it to answer.
+CONTAINER_MANAGER_WAIT_SEC = 300
+
+def wait_for_container_manager():
+    deadline = time.monotonic() + CONTAINER_MANAGER_WAIT_SEC
+    while True:
+        try:
+            tools.helpers.ipc.DBusContainerService().GetSession(timeout=5)
+            return
+        except dbus.DBusException as e:
+            if e.get_dbus_name() != "org.freedesktop.DBus.Error.NoReply" or \
+                    time.monotonic() > deadline:
+                return
+            logging.info("Waiting for the container manager (stopping the container?)")
 
 def do_stop(args, looper):
     services.user_manager.stop(args)

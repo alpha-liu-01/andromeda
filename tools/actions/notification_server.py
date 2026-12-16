@@ -282,9 +282,10 @@ def event_watch_loop():
         # Notifications may have changed while nothing watched
         event_wakeup.set()
 
-def wait_for_change():
+def wait_for_change(timeout=None):
     # Polls every POLL_INTERVAL_SEC only while the event watch is down
-    timeout = FALLBACK_SWEEP_SEC if event_watch_ok else POLL_INTERVAL_SEC
+    if timeout is None:
+        timeout = FALLBACK_SWEEP_SEC if event_watch_ok else POLL_INTERVAL_SEC
     if event_wakeup.wait(timeout):
         # let a burst of posts settle into one read
         time.sleep(EVENT_SETTLE_SEC)
@@ -497,6 +498,7 @@ def poll_notifications_loop():
 
     old_notifications: dict[str, dict] = {}
     old_mpris: dict[str, dict] = {}
+    sweep_failures = 0
 
     logging.info("Starting notification poll loop")
 
@@ -510,9 +512,13 @@ def poll_notifications_loop():
         try:
             records = cmd_notification_sweep()
             ensure_mcs_scheduler_started()
+            sweep_failures = 0
         except Exception as e:
-            logging.error(f"Failed to list notifications: {e}")
-            wait_for_change()
+            # e.g. a container being torn down: lxc-attach fails until it is gone
+            sweep_failures += 1
+            if sweep_failures == 1:
+                logging.error(f"Failed to list notifications: {e}")
+            wait_for_change(min(POLL_INTERVAL_SEC * 2 ** sweep_failures, FALLBACK_SWEEP_SEC))
             continue
 
         notifications: dict[str, dict] = {}

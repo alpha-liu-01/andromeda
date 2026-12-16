@@ -126,9 +126,22 @@ def startSessionUnit():
                              check=False)
     return started.returncode == 0
 
+def sessionUnitState():
+    state = subprocess.run(["systemctl", "--user", "is-active", SESSION_UNIT],
+                           capture_output=True, text=True, check=False)
+    return state.stdout.strip()
+
 def waitForUnlock(timeout):
     deadline = time.monotonic() + timeout
+    started = False
     while time.monotonic() < deadline:
+        # The unit ended (failed, or the session gave up): Android is not coming. Right
+        # after the start request it can still be inactive, before its job runs.
+        state = sessionUnitState()
+        if state in ("activating", "active"):
+            started = True
+        elif state == "failed" or (started and state == "inactive"):
+            return False
         try:
             tools.helpers.ipc.DBusSessionService().Ping()
             if tools.helpers.ipc.DBusContainerService().Getprop("furios.android.userunlocked") == "true":
