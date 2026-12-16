@@ -1,3 +1,12 @@
+andromeda (0~git20261212.a475293+stone6) unstable; urgency=medium
+
+  * Notification client: apps without a launcher entry are named by their
+    package (None failed in Notify, so such notifications never showed).
+  * Notification server: no McsService keepalive when microG is not
+    installed.
+
+ -- stone-droidian <stone@localhost>  Wed, 16 Dec 2026 01:45:00 -0500
+
 andromeda (0~git20261212.a475293+stone5) unstable; urgency=medium
 
   * IPlatform: read Waydroid's AppInfo (no versionName) as well as FuriLabs';
