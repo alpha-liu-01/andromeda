@@ -27,7 +27,7 @@ Depends: ${misc:Depends},
          iptables,
          libglib2.0-bin,
          wl-clipboard,
-         andromedafs,
+         andromedafs (>= 0~git20261206.c3312ad+stone2),
 Recommends: waydroid-sensors,
 Description: Android™ application support
  Andromeda allows running a separate Android™ environment
