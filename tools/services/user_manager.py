@@ -149,6 +149,13 @@ def start(args, session, unlocked_cb=None):
         cfg = tools.config.load(args)
         logging.info("Android with user {} is ready".format(uid))
 
+        # Android wakes up awake: put it to sleep now if the host's screen is already off
+        try:
+            from tools.services import screen_manager
+            screen_manager.sync(args)
+        except Exception as e:
+            logging.error(f"Failed to sync the screen state: {e}")
+
         if cfg["andromeda"]["auto_adb"] == "True":
             tools.helpers.net.adb_connect(args)
 

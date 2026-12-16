@@ -127,6 +127,24 @@ class ScreenService:
             self.idle_queue.put((idle_hint, current_time))
             logging.debug(f"Added idle_hint={idle_hint} to processing queue. Queue size: {self.idle_queue.qsize()}")
 
+    def sync(self):
+        """Queue the session's current idle state. Changes are followed through IdleHint's
+        PropertiesChanged; a session started with the screen already off (autostart, an app
+        launched from the lock screen) saw none, and Android stayed awake behind the blank
+        screen."""
+        if not self.session_id:
+            return
+        try:
+            session = dbus.SystemBus().get_object(
+                "org.freedesktop.login1", f"/org/freedesktop/login1/session/{self.session_id}")
+            idle_hint = bool(session.Get("org.freedesktop.login1.Session", "IdleHint",
+                                         dbus_interface="org.freedesktop.DBus.Properties"))
+        except dbus.exceptions.DBusException as e:
+            logging.error(f"Failed to read the session's IdleHint: {e}")
+            return
+        logging.debug(f"Syncing with the session's IdleHint: {idle_hint}")
+        self.idle_queue.put((idle_hint, time.time()))
+
     def _verify_screen_state(self, expected_idle_hint):
         # wait for wakefulness to settle before we continue to get an accurate result
         time.sleep(3)
@@ -287,6 +305,13 @@ def service_thread(args):
                 break
     except Exception as e:
         logging.error(f"Screen service error: {str(e)}")
+
+def sync(args):
+    """Apply the session's current idle state to Android (called once Android's user is
+    unlocked)"""
+    screen_service = getattr(args, "screen_service", None)
+    if screen_service is not None:
+        screen_service.sync()
 
 def start(args):
     global stopping
