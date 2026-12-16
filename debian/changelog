@@ -1,3 +1,10 @@
+andromeda (0~git20261212.a475293+stone13) unstable; urgency=medium
+
+  * Images: overlays (/usr/lib/andromeda/overlay.d) and properties
+    (/usr/lib/andromeda/props.d) from other packages, for device data.
+
+ -- stone-droidian <stone@localhost>  Wed, 16 Dec 2026 18:04:46 -0500
+
 andromeda (0~git20261212.a475293+stone12) unstable; urgency=medium
 
   * Container: a container left running by a session that is gone is
