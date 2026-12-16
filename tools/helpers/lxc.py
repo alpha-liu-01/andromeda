@@ -251,6 +251,10 @@ def make_base_props(args):
         props.append("sys.use_memfd=true")
 
     # Added for security reasons
+    # Each Android app in its own window, as Andromeda's app entries open them (Waydroid's
+    # images read persist.waydroid.multi_windows; a default, the user's setting wins)
+    props.append("persist.waydroid.multi_windows=true")
+
     props.append("ro.adb.secure=1")
     props.append("ro.debuggable=0")
 
