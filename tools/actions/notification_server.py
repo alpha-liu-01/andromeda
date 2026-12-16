@@ -299,6 +299,10 @@ def notifications_equal(a: dict, b: dict) -> bool:
     )
     return all(a.get(k) == b.get(k) for k in keys)
 
+# No microG in the image: no keepalive this session (checked again after the rootfs is
+# unmounted, so a microG installed later is picked up by the next session)
+mcs_unavailable = False
+
 def run_mcs_service_once():
     if not is_mounted(ROOTFS_PATH):
         return
@@ -316,6 +320,13 @@ def mcs_service_loop():
             remaining -= 1
 
         if not running or mcs_stop_event.is_set():
+            return
+
+        rc, _, _ = run_in_android_shell("pm path com.google.android.gms")
+        if rc != 0:
+            global mcs_unavailable
+            mcs_unavailable = True
+            logging.info("No com.google.android.gms (microG) in Android: no McsService keepalive")
             return
 
         run_mcs_service_once()
@@ -340,6 +351,8 @@ def mcs_service_loop():
 
 def ensure_mcs_scheduler_started():
     global mcs_thread, mcs_started
+    if mcs_unavailable:
+        return
     with mcs_lock:
         if mcs_started:
             if mcs_thread is not None and mcs_thread.is_alive():
@@ -381,6 +394,8 @@ def poll_notifications_loop():
 
     while running:
         if not is_mounted(ROOTFS_PATH):
+            global mcs_unavailable
+            mcs_unavailable = False
             mcs_stop_event.set()
             monitor_mounts()
 
