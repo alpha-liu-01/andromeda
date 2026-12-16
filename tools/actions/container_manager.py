@@ -374,6 +374,11 @@ def do_start(args, session):
                "/data/scripts/andromeda-net.sh", "start"]
     tools.helpers.run.user(args, command)
 
+    # Sensors: Waydroid's SensorFW bridge, when installed in place of andromeda-sensors
+    if which("waydroid-sensord") and not os.path.exists("/usr/libexec/andromeda-sensors"):
+        tools.helpers.run.user(
+            args, ["waydroid-sensord", "/dev/" + args.HWBINDER_DRIVER], output="background")
+
     # Cgroup hacks
     if os.path.ismount("/sys/fs/cgroup/schedtune"):
         command = ["umount", "-l", "/sys/fs/cgroup/schedtune"]
@@ -425,6 +430,14 @@ def stop(args, quit_session=True):
         command = [tools.config.tools_src +
                    "/data/scripts/andromeda-net.sh", "stop"]
         tools.helpers.run.user(args, command, check=False)
+
+        # Sensors
+        if which("waydroid-sensord"):
+            command = ["pidof", "waydroid-sensord"]
+            pid = tools.helpers.run.user(args, command, check=False, output_return=True).strip()
+            if pid:
+                command = ["kill", "-9"] + pid.split()
+                tools.helpers.run.user(args, command, check=False)
 
         # Umount rootfs
         helpers.images.umount_rootfs(args)
