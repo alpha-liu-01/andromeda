@@ -652,6 +652,14 @@ def force_finish_setup(args):
     args.COMMAND = ['settings', 'put', 'global', 'setup_wizard_has_run', '1']
     shell(args)
 
+    # An image with a setup wizard (Waydroid's LineageOS images) started it before setup was
+    # marked done, and it stays above every app launched after: stop it and keep it disabled
+    for pkg in ("org.lineageos.setupwizard", "com.google.android.setupwizard"):
+        args.COMMAND = ["/system/bin/sh", "-c",
+                        "pm path {0} >/dev/null 2>&1 && am force-stop {0} && "
+                        "pm disable-user --user 0 {0} >/dev/null".format(pkg)]
+        shell(args)
+
 def clear_app_data(args, package_name):
     args.COMMAND = ['pm', 'clear', package_name]
     args.uid = None
