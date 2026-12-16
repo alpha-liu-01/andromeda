@@ -97,7 +97,7 @@ def maybeLaunchLater(args, launchNow):
             tools.actions.session_manager.start(args, launchNow, background=False)
 
 SESSION_UNIT = "andromeda-session.service"
-SESSION_START_TIMEOUT_SEC = 180
+SESSION_START_TIMEOUT_SEC = 300
 
 def notify(summary, body):
     try:
