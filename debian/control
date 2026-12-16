@@ -27,8 +27,8 @@ Depends: ${misc:Depends},
          iptables,
          libglib2.0-bin,
          wl-clipboard,
-         android-vibrator-hal,
          andromedafs,
+Recommends: waydroid-sensors,
 Description: Android™ application support
  Andromeda allows running a separate Android™ environment
  confined to a LXC container.

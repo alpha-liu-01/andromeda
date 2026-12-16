@@ -1,0 +1,17 @@
+andromeda (0~git20261212.a475293+stone1) unstable; urgency=medium
+
+  * stone-droidian's build of FuriLabs' Andromeda (a475293), for Waydroid's
+    Android 16 images on a Halium 14 host (Xiaomi stone, Droidian):
+    - the Halium version from ro.vendor.build.version.sdk when there is no
+      ro.vndk.version;
+    - Andromeda's binder devices created in binderfs on Halium kernels that
+      only make the host's;
+    - the host's /dev/binder as /dev/host_binder;
+    - service manager protocols aidl5 and aidl6 for Android 15 and 16;
+    - the DHCP checksum rule optional (no iptables CHECKSUM target);
+    - waydroid-sensord run with the container when installed.
+  * debian/control: no android-vibrator-hal (the host's AIDL vibrator is
+    passed through); recommend waydroid-sensors (SensorFW).
+  * debian/changelog: new (the repository has none).
+
+ -- stone-droidian <stone@localhost>  Tue, 15 Dec 2026 23:30:00 -0500
