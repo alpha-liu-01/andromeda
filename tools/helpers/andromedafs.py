@@ -24,6 +24,11 @@ def mount_andromedafs(args, host_gid, host_uid, allow_other, disk_side, backing,
     opts = "backing={},disk_side={},host_uid={},host_gid={}".format(
         backing, disk_side, str(host_uid), str(host_gid)
     )
+    # The host side shares the user's home: never its hidden files and folders (.ssh,
+    # .config, and .local, which holds Android's own storage and would share it back into
+    # itself)
+    if disk_side == "host":
+        opts += ",hide_dotfiles"
 
     cmd = ["andromedafs", path, "-o", opts]
     if allow_other:
@@ -71,10 +76,12 @@ def umount_andromedafs(args, path, andromeda_data):
 
     host_side_dest = os.path.join(andromeda_data, "media/0/Linux")
     if tools.helpers.mount.ismount(host_side_dest):
-        tools.helpers.mount.umount_all(args, host_side_dest)
+        # Lazily: Android's media scanner may be inside it, and a busy unmount left all of
+        # the shared folder mounted
+        tools.helpers.run.user(args, ["umount", "-l", host_side_dest], check=False)
 
     if tools.helpers.mount.ismount(path):
-        tools.helpers.mount.umount_all(args, path)
+        tools.helpers.run.user(args, ["umount", "-l", path], check=False)
 
     if tools.helpers.mount.ismount(path):
         logging.warning(f"Failed to unmount andromedafs mount at: {path}")
