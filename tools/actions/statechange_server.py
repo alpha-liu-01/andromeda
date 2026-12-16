@@ -23,6 +23,12 @@ running = False
 mainloop = None
 state_change = None
 
+# propwatch blocks until the property changes. When it returns at once with nothing (an
+# image without propwatch, Android not up yet), wait before the next try instead of
+# starting lxc-attach back to back.
+PROPWATCH_FAIL_SEC = 1.0
+PROPWATCH_BACKOFF_SEC = 30
+
 def signal_handler(signum, frame):
     global running
     logging.info(f"Received signal {signum}, shutting down...")
@@ -130,13 +136,27 @@ class StateChangeInterface(dbus.service.Object):
         logging.info(f"Signal: gnssStateChanged emitted: state={state}")
         pass
 
+    def propwatch_backoff(self, propname):
+        if not getattr(self, "propwatch_warned", False):
+            logging.warning(f"propwatch {propname} returned nothing: no propwatch in Android? "
+                            f"Trying again every {PROPWATCH_BACKOFF_SEC}s")
+            self.propwatch_warned = True
+        waited = 0
+        while running and not self.stop_monitoring and waited < PROPWATCH_BACKOFF_SEC:
+            time.sleep(1)
+            waited += 1
+
     def propwatch(self, propname):
         command = ["lxc-attach", "-P", tools.config.defaults["lxc"], "-n", "andromeda", "--clear-env", "--", "propwatch", propname]
+        started = time.monotonic()
         try:
             self.current_watch_process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
             if self.current_watch_process and self.current_watch_process.stdout:
-                result = self.current_watch_process.stdout.readline().strip()
-                return result
+                line = self.current_watch_process.stdout.readline()
+                if not line and time.monotonic() - started < PROPWATCH_FAIL_SEC:
+                    self.propwatch_backoff(propname)
+                    return None
+                return line.strip()
             else:
                 logging.error(f"Failed to watch the prop {propname}: Process or stdout is None")
                 return None
@@ -363,7 +383,11 @@ class StateChangeInterface(dbus.service.Object):
                     self.composer_monitor_thread.start()
                     logging.info("Waiting for user unlock")
                     while running and self.is_rootfs_mounted():
-                        result = self.propwatch("furios.android.userunlocked")
+                        # propwatch waits for the next change: read it first, in case
+                        # it was set since the last look
+                        result = helpers.lxc.getprop("furios.android.userunlocked")
+                        if result != "true":
+                            result = self.propwatch("furios.android.userunlocked")
                         if result == "true":
                             logging.info("User unlocked")
                             self.userUnlocked(0)
