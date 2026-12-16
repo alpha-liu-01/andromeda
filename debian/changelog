@@ -1,3 +1,12 @@
+andromeda (0~git20261212.a475293+stone4) unstable; urgency=medium
+
+  * app, status: Waydroid's prop names too (waydroid.active_apps,
+    persist.waydroid.multi_windows, waydroid.open_windows), as Waydroid's own
+    images read them.
+  * One window per Android app by default (persist.waydroid.multi_windows).
+
+ -- stone-droidian <stone@localhost>  Wed, 16 Dec 2026 00:45:00 -0500
+
 andromeda (0~git20261212.a475293+stone3) unstable; urgency=medium
 
   * LXC: the container unconfined by AppArmor again, as upstream Waydroid
