@@ -1,3 +1,11 @@
+andromeda (0~git20261212.a475293+stone12) unstable; urgency=medium
+
+  * Container: a container left running by a session that is gone is
+    stopped before the next session starts (it failed with the rootfs
+    still mounted).
+
+ -- stone-droidian <stone@localhost>  Wed, 16 Dec 2026 15:59:06 -0500
+
 andromeda (0~git20261212.a475293+stone11) unstable; urgency=medium
 
   * Shared folder: the host's home without its hidden files and folders
