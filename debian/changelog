@@ -1,3 +1,12 @@
+andromeda (0~git20261212.a475293+stone7) unstable; urgency=medium
+
+  * Notification server: read notifications when Android logs a change,
+    not every 3 seconds.
+  * Statechange server: wait before another propwatch when it returns
+    nothing.
+
+ -- stone-droidian <stone@localhost>  Wed, 16 Dec 2026 09:00:00 -0500
+
 andromeda (0~git20261212.a475293+stone6) unstable; urgency=medium
 
   * Notification client: apps without a launcher entry are named by their
