@@ -385,9 +385,22 @@ def do_start(args, session):
     # stopped through this service; it must not block every later session
     if "session" in args and not session_alive(args.session):
         logging.info("Dropping session {} whose process is gone".format(args.session.get("pid")))
+        stale = args.session
+        for side in ("andromedafs-guest", "andromedafs-host"):
+            try:
+                andromedafs.umount_andromedafs(
+                    args, os.path.join(tools.config.defaults["work"], side), stale["andromeda_data"])
+            except Exception as e:
+                logging.warning(f"Failed to unconfigure andromedafs mounts: {e}")
         del args.session
     if "session" in args:
         raise RuntimeError("Already tracking a session")
+
+    # A container left running by a session that is gone (its session unit was killed with the
+    # desktop session) still has the rootfs mounted: stop it before mounting the rootfs again
+    if helpers.lxc.status(args) != "STOPPED":
+        logging.info("Stopping the container left by an earlier session")
+        stop(args, quit_session=False)
 
     # Networking
     command = [tools.config.tools_src +
