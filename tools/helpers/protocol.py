@@ -28,9 +28,15 @@ def set_aidl_version(args):
     elif android_api < 33:
         binder_protocol = "aidl4"
         sm_protocol =     "aidl3"
-    else:
+    elif android_api < 35:
         binder_protocol = "aidl3"
         sm_protocol =     "aidl3"
+    elif android_api < 36:
+        binder_protocol = "aidl3"
+        sm_protocol =     "aidl5"
+    else:
+        binder_protocol = "aidl3"
+        sm_protocol =     "aidl6"
 
     cfg["andromeda"]["binder_protocol"] = binder_protocol
     cfg["andromeda"]["service_manager_protocol"] = sm_protocol
