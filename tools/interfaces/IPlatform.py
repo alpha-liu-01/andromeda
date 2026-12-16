@@ -25,6 +25,57 @@ TRANSACTION_settingsPutInt = 11
 TRANSACTION_settingsGetInt = 12
 TRANSACTION_launchIntent = 13
 
+# The AppInfo parcel: Waydroid's images send six strings (name, packageName, action, launchIntent,
+# componentPackageName, componentClassName), FuriLabs' Andromeda images a seventh, versionName,
+# after packageName. Reading one with the other's layout misaligns the parcel and crashed
+# python-gbinder. Find the layout by walking the reply without reading the strings.
+APPINFO_FIELDS = ["name", "packageName", "versionName", "action", "launchIntent",
+                  "componentPackageName", "componentClassName"]
+
+def _skip_appinfo(reader, nstrings):
+    status, has_value = reader.read_int32()
+    if not status:
+        return False
+    if has_value != 1:
+        return True
+    for _ in range(nstrings):
+        if not reader.skip_string16():
+            return False
+    status, categories = reader.read_int32()
+    if not status or categories < 0 or categories > 256:
+        return False
+    for _ in range(categories):
+        if not reader.skip_string16():
+            return False
+    return True
+
+def _appinfo_strings(reply, is_list):
+    for nstrings in (len(APPINFO_FIELDS), len(APPINFO_FIELDS) - 1):
+        reader = reply.init_reader()
+        status, exception = reader.read_int32()
+        if not status or exception != 0:
+            return len(APPINFO_FIELDS)
+        count = 1
+        if is_list:
+            status, count = reader.read_int32()
+            if not status or count < 0 or count > 100000:
+                continue
+        if all(_skip_appinfo(reader, nstrings) for _ in range(count)) and reader.at_end():
+            return nstrings
+    return len(APPINFO_FIELDS) - 1
+
+def _read_appinfo(reader, nstrings):
+    fields = APPINFO_FIELDS if nstrings == len(APPINFO_FIELDS) else \
+        [f for f in APPINFO_FIELDS if f != "versionName"]
+    appinfo = {f: reader.read_string16() for f in fields}
+    appinfo.setdefault("versionName", "")
+    appinfo["categories"] = []
+    status, categories = reader.read_int32()
+    for i in range(categories):
+        appinfo["categories"].append(reader.read_string16())
+    return appinfo
+
+
 class IPlatform:
     def __init__(self, remote):
         self.client = gbinder.Client(remote, INTERFACE)
@@ -77,6 +128,7 @@ class IPlatform:
         if status:
             logging.error("Sending reply failed")
         else:
+            nstrings = _appinfo_strings(reply, True)
             reader = reply.init_reader()
             status, exception = reader.read_int32()
             if exception == 0:
@@ -84,20 +136,7 @@ class IPlatform:
                 for j in range(apps):
                     status, has_value = reader.read_int32()
                     if has_value == 1:
-                        appinfo = {
-                            "name": reader.read_string16(),
-                            "packageName": reader.read_string16(),
-                            "versionName": reader.read_string16(),
-                            "action": reader.read_string16(),
-                            "launchIntent": reader.read_string16(),
-                            "componentPackageName": reader.read_string16(),
-                            "componentClassName": reader.read_string16(),
-                            "categories": []
-                        }
-                        status, categories = reader.read_int32()
-                        for i in range(categories):
-                            appinfo["categories"].append(reader.read_string16())
-                        apps_list.append(appinfo)
+                        apps_list.append(_read_appinfo(reader, nstrings))
             else:
                 logging.error("Failed with code: {}".format(exception))
 
@@ -112,26 +151,13 @@ class IPlatform:
         if status:
             logging.error("Sending reply failed")
         else:
+            nstrings = _appinfo_strings(reply, False)
             reader = reply.init_reader()
             status, exception = reader.read_int32()
             if exception == 0:
                 status, has_value = reader.read_int32()
                 if has_value == 1:
-                    appinfo = {
-                        "name": reader.read_string16(),
-                        "packageName": reader.read_string16(),
-                        "versionName": reader.read_string16(),
-                        "action": reader.read_string16(),
-                        "launchIntent": reader.read_string16(),
-                        "componentPackageName": reader.read_string16(),
-                        "componentClassName": reader.read_string16(),
-                        "categories": []
-                    }
-                    status, categories = reader.read_int32()
-                    for i in range(categories):
-                        appinfo["categories"].append(reader.read_string16())
-
-                    return appinfo
+                    return _read_appinfo(reader, nstrings)
             else:
                 logging.error("Failed with code: {}".format(exception))
 
