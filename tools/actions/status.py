@@ -30,13 +30,13 @@ def print_status(args):
                 screen_state = "Unknown"
 
             try:
-                active = cm.Getprop("andromeda.active_apps")
+                active = (cm.Getprop("andromeda.active_apps") or cm.Getprop("waydroid.active_apps"))
                 active_app = active if active else "none"
             except:
                 active_app = "none"
 
             try:
-                open = cm.Getprop("andromeda.open_windows")
+                open = (cm.Getprop("andromeda.open_windows") or cm.Getprop("waydroid.open_windows"))
                 open_windows = open if open else "0"
             except:
                 open_windows = "0"

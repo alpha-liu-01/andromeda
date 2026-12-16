@@ -13,6 +13,19 @@ import tools.helpers.ipc
 from tools.interfaces import IPlatform
 import dbus
 
+
+# Waydroid's images read waydroid.active_apps and persist.waydroid.multi_windows; FuriLabs'
+# Andromeda images their andromeda.* copies. Write both, read either.
+def setActiveApps(platformService, value):
+    platformService.setprop("andromeda.active_apps", value)
+    platformService.setprop("waydroid.active_apps", value)
+
+def getMultiWindows(platformService):
+    value = platformService.getprop("persist.andromeda.multi_windows", "")
+    if value == "":
+        value = platformService.getprop("persist.waydroid.multi_windows", "false")
+    return value
+
 def install(args):
     try:
         tools.helpers.ipc.DBusSessionService()
@@ -81,10 +94,9 @@ def launch(args):
     def justLaunch():
         platformService = IPlatform.get_service(args)
         if platformService:
-            platformService.setprop("andromeda.active_apps", args.PACKAGE)
+            setActiveApps(platformService, args.PACKAGE)
             ret = platformService.launchApp(args.PACKAGE)
-            multiwin = platformService.getprop(
-                "persist.andromeda.multi_windows", "false")
+            multiwin = getMultiWindows(platformService)
             if multiwin == "false":
                 platformService.settingsPutString(
                     2, "policy_control", "immersive.status=*")
@@ -126,7 +138,7 @@ def showFullUI(args):
     def justShow():
         platformService = IPlatform.get_service(args)
         if platformService:
-            platformService.setprop("andromeda.active_apps", "Andromeda")
+            setActiveApps(platformService, "Andromeda")
             platformService.settingsPutString(2, "policy_control", "null*")
         else:
             logging.error("Failed to access IPlatform service")
@@ -140,9 +152,8 @@ def intent(args):
             if ret == "":
                 return
             pkg = ret if ret != "android" else "Andromeda"
-            platformService.setprop("andromeda.active_apps", pkg)
-            multiwin = platformService.getprop(
-                "persist.andromeda.multi_windows", "false")
+            setActiveApps(platformService, pkg)
+            multiwin = getMultiWindows(platformService)
             if multiwin == "false":
                 platformService.settingsPutString(
                     2, "policy_control", "immersive.status=*")
