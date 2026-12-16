@@ -1,3 +1,15 @@
+andromeda (0~git20261212.a475293+stone5) unstable; urgency=medium
+
+  * IPlatform: read Waydroid's AppInfo (no versionName) as well as FuriLabs';
+    the session crashed in python-gbinder on Waydroid's images.
+  * Stop and disable the setup wizard when finishing setup; it stayed above
+    every app launched from the app drawer.
+  * andromeda-init.service: init at the first boot when the package was
+    installed in an image build (the postinst skips it in a chroot), after
+    waiting for the host's graphics allocator.
+
+ -- stone-droidian <stone@localhost>  Wed, 16 Dec 2026 01:05:00 -0500
+
 andromeda (0~git20261212.a475293+stone4) unstable; urgency=medium
 
   * app, status: Waydroid's prop names too (waydroid.active_apps,
