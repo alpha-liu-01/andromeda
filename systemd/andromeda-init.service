@@ -1,0 +1,13 @@
+[Unit]
+Description=Andromeda first initialisation
+ConditionPathExists=!/var/lib/andromeda/andromeda.cfg
+After=lxc@android.service
+Before=andromeda-container.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/andromeda/data/scripts/andromeda-firstboot.sh
+TimeoutStartSec=300
+
+[Install]
+WantedBy=multi-user.target

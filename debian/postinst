@@ -2,6 +2,11 @@
 set -e
 
 configure() {
+    # Not in an image build (a chroot or container): andromeda-init.service does it at the
+    # first boot, once the host's services are up
+    if ischroot || systemd-detect-virt -q --container; then
+        return
+    fi
     # If there is no supplied image don't do anything as
     # we expect the user to do that manually
     if [ -e /usr/share/andromeda-images/system.img ]; then

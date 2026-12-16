@@ -53,6 +53,7 @@ install:
 	if [ $(USE_SYSTEMD) = 1 ]; then \
 		install -d $(INSTALL_SYSD_DIR) $(INSTALL_SYSD_USER_DIR); \
 		cp systemd/andromeda-container.service $(INSTALL_SYSD_DIR); \
+		cp systemd/andromeda-init.service $(INSTALL_SYSD_DIR); \
 		cp systemd/andromeda-notification-server.service $(INSTALL_SYSD_DIR); \
 		cp systemd/andromeda-statechange-server.service $(INSTALL_SYSD_DIR); \
 		cp systemd/andromeda-session.service $(INSTALL_SYSD_USER_DIR); \
