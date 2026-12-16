@@ -469,7 +469,9 @@ class NotificationService:
         if platform_service:
             apps_list = platform_service.getAppsInfo()
             app_name_dict = {app['packageName']: app['name'] for app in apps_list}
-            app_name = app_name_dict.get(package_name)
+            # Packages without a launcher entry (the shell, system services) have no name in
+            # the app list; None cannot go over D-Bus, so name them by their package
+            app_name = app_name_dict.get(package_name) or package_name
             return True, app_name
 
         logging.error("Failed to access IPlatform service")
