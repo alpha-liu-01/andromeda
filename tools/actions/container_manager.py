@@ -371,7 +371,21 @@ def start(args):
     else:
         logging.error("Andromeda container is {}".format(status))
 
+def session_alive(session):
+    try:
+        os.kill(int(session["pid"]), 0)
+        return True
+    except (KeyError, ValueError, ProcessLookupError):
+        return False
+    except PermissionError:
+        return True
+
 def do_start(args, session):
+    # A session that died, or gave up waiting for Start, stays tracked until the container is
+    # stopped through this service; it must not block every later session
+    if "session" in args and not session_alive(args.session):
+        logging.info("Dropping session {} whose process is gone".format(args.session.get("pid")))
+        del args.session
     if "session" in args:
         raise RuntimeError("Already tracking a session")
 
@@ -429,8 +443,10 @@ def stop(args, quit_session=True):
         status = helpers.lxc.status(args)
         if status != "STOPPED":
             helpers.lxc.stop(args)
+            # lxc-info each half second, not back to back: a stop takes minutes with the
+            # screen off
             while helpers.lxc.status(args) != "STOPPED":
-                pass
+                time.sleep(0.5)
 
         # Networking
         command = [tools.config.tools_src +

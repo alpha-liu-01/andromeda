@@ -239,7 +239,10 @@ def start(args, unlocked_cb=None, background=True):
     GLib.unix_signal_add(GLib.PRIORITY_HIGH, signal.SIGUSR1, sigusr_handler, None)
     wait_for_container_manager()
     try:
-        tools.helpers.ipc.DBusContainerService().Start(session)
+        # Starting the container takes seconds with the screen on and can take minutes with it
+        # off (slow RCU grace periods); D-Bus's default 25 s left the container starting for a
+        # session that had already given up
+        tools.helpers.ipc.DBusContainerService().Start(session, timeout=CONTAINER_START_TIMEOUT_SEC)
     except dbus.DBusException as e:
         logging.debug(e)
         if e.get_dbus_name().startswith("org.freedesktop.DBus.Python"):
@@ -260,6 +263,7 @@ def start(args, unlocked_cb=None, background=True):
 # and the container's teardown waits for many). Start would time out in that state and
 # its queued call start a container after this session gave up: wait for it to answer.
 CONTAINER_MANAGER_WAIT_SEC = 300
+CONTAINER_START_TIMEOUT_SEC = 300
 
 def wait_for_container_manager():
     deadline = time.monotonic() + CONTAINER_MANAGER_WAIT_SEC
