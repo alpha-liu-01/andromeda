@@ -1,0 +1,10 @@
+[Unit]
+Description=Android session autostart
+ConditionPathExists=%h/.android_enable
+After=sm.puri.Phosh.service
+
+# A short-lived unit, so that gnome-session.target does not wait the 15 s for the
+# desktop to settle
+[Service]
+Type=simple
+ExecStart=/bin/sh -c 'sleep 15 && exec /usr/bin/systemctl --user start --no-block andromeda-session.service'

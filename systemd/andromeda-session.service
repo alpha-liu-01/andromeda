@@ -1,12 +1,12 @@
 [Unit]
-Description=Android session autostart
+Description=Android session
 After=sm.puri.Phosh.service
-ConditionPathExists=|/home/droidian/.android_enable
-ConditionPathExists=|/home/furios/.android_enable
 
+# Started at login by andromeda-autostart.service when ~/.android_enable exists, and on
+# demand: Settings' Android panel, the Android quick setting, an Android app's launcher.
 [Service]
 Type=simple
 ExecStartPre=-/usr/bin/andromeda session stop
 ExecStartPre=-/usr/bin/gdbus wait -e org.gnome.SessionManager
-ExecStartPre=/usr/bin/sleep 15
 ExecStart=-/usr/bin/andromeda session start
+TimeoutStopSec=30

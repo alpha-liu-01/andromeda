@@ -1,1 +1,1 @@
-/usr/lib/systemd/user/andromeda-session.service /usr/lib/systemd/user/gnome-session.target.wants/andromeda-session.service
+/usr/lib/systemd/user/andromeda-autostart.service /usr/lib/systemd/user/gnome-session.target.wants/andromeda-autostart.service
