@@ -343,6 +343,9 @@ def start(args):
             if helpers.drivers.probeBinderDriver(args) != 0:
                 logging.error("Failed to load Binder driver")
             helpers.drivers.probeAshmemDriver(args)
+        else:
+            # binderfs devices are gone after a reboot
+            helpers.drivers.ensureHaliumBinderNodes(args)
         helpers.drivers.loadBinderNodes(args)
         set_permissions(args, [
             "/dev/" + args.BINDER_DRIVER,
