@@ -113,8 +113,9 @@ start_iptables() {
     $IPTABLES_BIN $use_iptables_lock -t nat -A POSTROUTING -s ${LXC_NETWORK} ! -d ${LXC_NETWORK} -j MASQUERADE
     $IPTABLES_BIN $use_iptables_lock -t mangle -A POSTROUTING -o ${LXC_BRIDGE} -p udp -m udp --dport 68 -j CHECKSUM --checksum-fill || true
 
-    # Add TTL rule for modem egress
-    add_ttl_rule_iptables
+    # Add TTL rule for modem egress (MediaTek's ccmni interfaces; optional, as kernels without
+    # the iptables TTL target cannot add it)
+    add_ttl_rule_iptables || true
 }
 
 start_nftables() {
