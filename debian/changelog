@@ -1,3 +1,12 @@
+andromeda (0~git20261212.a475293+stone9) unstable; urgency=medium
+
+  * Session: start while a container is still stopping (no `session stop`
+    first in the unit; `session start` waits for the container manager); an
+    app launch stops waiting when the unit ends, and waits up to 5 minutes.
+  * Notification server: backs off while reads keep failing.
+
+ -- stone-droidian <stone@localhost>  Wed, 16 Dec 2026 13:30:00 -0500
+
 andromeda (0~git20261212.a475293+stone8) unstable; urgency=medium
 
   * Session: andromeda-session.service runs Android whenever it is started
