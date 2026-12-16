@@ -1,3 +1,13 @@
+andromeda (0~git20261212.a475293+stone10) unstable; urgency=medium
+
+  * GNSS: Android's GNSS HAL served from the host and fed by geoclue
+    (andromeda-gnss-bridge.py, andromeda-gnss.service); needs python3-gbinder
+    1.3.1 or later.
+  * Container: Start waits up to 5 minutes; a tracked session whose process is
+    gone no longer blocks new ones; no busy wait while stopping.
+
+ -- stone-droidian <stone@localhost>  Wed, 16 Dec 2026 16:30:00 -0500
+
 andromeda (0~git20261212.a475293+stone9) unstable; urgency=medium
 
   * Session: start while a container is still stopping (no `session stop`
