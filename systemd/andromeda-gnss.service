@@ -1,0 +1,11 @@
+[Unit]
+# Android's GNSS HAL, fed by geoclue (data/scripts/andromeda-gnss-bridge.py). In the user's
+# session, as a desktop app: geoclue's agent asks the user once. Android waits for this HAL at
+# boot when its image declares it, so it runs with every Android session.
+Description=Android's GNSS HAL from geoclue
+PartOf=andromeda-session.service
+
+[Service]
+ExecStart=/usr/lib/andromeda/data/scripts/andromeda-gnss-bridge.py
+Restart=always
+RestartSec=2

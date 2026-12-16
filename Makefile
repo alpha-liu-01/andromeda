@@ -58,6 +58,7 @@ install:
 		cp systemd/andromeda-statechange-server.service $(INSTALL_SYSD_DIR); \
 		cp systemd/andromeda-session.service $(INSTALL_SYSD_USER_DIR); \
 		cp systemd/andromeda-autostart.service $(INSTALL_SYSD_USER_DIR); \
+		cp systemd/andromeda-gnss.service $(INSTALL_SYSD_USER_DIR); \
 	fi
 	if [ $(USE_NFTABLES) = 1 ]; then \
 		sed '/LXC_USE_NFT=/ s/false/true/' -i $(INSTALL_ANDROMEDA_DIR)/data/scripts/andromeda-net.sh; \

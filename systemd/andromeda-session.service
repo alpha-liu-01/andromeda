@@ -1,6 +1,9 @@
 [Unit]
 Description=Android session
 After=sm.puri.Phosh.service
+# Android's GNSS HAL: Android waits for it at boot
+Wants=andromeda-gnss.service
+After=andromeda-gnss.service
 
 # Started at login by andromeda-autostart.service when ~/.android_enable exists, and on
 # demand: Settings' Android panel, the Android quick setting, an Android app's launcher.
