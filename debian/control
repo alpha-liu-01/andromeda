@@ -1,13 +1,13 @@
 Source: andromeda
-Maintainer: Bardia Moshiri <bardia@furilabs.com>
+Maintainer: alpha-liu-01 <116528196+alpha-liu-01@users.noreply.github.com>
 Section: misc
 Priority: optional
 Build-Depends: debhelper-compat (= 13),
                dh-python,
                python3,
 Standards-Version: 4.7.0
-Vcs-Browser: https://github.com/furilabs/andromeda
-Vcs-Git: https://github.com/furilabs/andromeda.git
+Vcs-Browser: https://github.com/alpha-liu-01/andromeda/tree/stone
+Vcs-Git: https://github.com/alpha-liu-01/andromeda.git -b stone
 
 Package: andromeda
 Architecture: all
