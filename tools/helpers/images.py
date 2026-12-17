@@ -111,6 +111,10 @@ def make_prop(args, cfg, full_props_path):
     props.append("waydroid.xdg_runtime_dir=" + tools.config.defaults["container_xdg_runtime_dir"])
     props.append("waydroid.pulse_runtime_path=" + tools.config.defaults["container_pulse_runtime_path"])
     props.append("waydroid.wayland_display=" + tools.config.defaults["container_wayland_display"])
+    # Andromeda names an app's desktop file android.<package>.desktop (user_manager), and the
+    # host's shell finds a window's icon by its app_id: Waydroid's hwcomposer uses this prefix
+    # (waydroid. otherwise, the name of Waydroid's own desktop files)
+    props.append("waydroid.app_id_prefix=android.")
 
     add_prop("andromeda.host.user", "user_name")
     add_prop("andromeda.host.uid", "user_id")
